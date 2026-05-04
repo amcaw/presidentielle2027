@@ -34,12 +34,22 @@
         const set = new Set(activeCandidates.map(c => c.Parti).filter(Boolean));
         return ['Tous', ...Array.from(set).sort()];
     });
+    function statutOrder(statut) {
+        if (!statut) return 9;
+        const s = statut.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        if (s === 'confirme' || s === 'declare' || s === 'declaree') return 0;
+        if (s === 'probable') return 1;
+        return 2;
+    }
+
     let filteredActive = $derived.by(() => {
-        return activeCandidates.filter(c => {
-            if (filterGenre !== 'Tous' && c.Genre !== filterGenre) return false;
-            if (filterParti !== 'Tous' && c.Parti !== filterParti) return false;
-            return true;
-        });
+        return activeCandidates
+            .filter(c => {
+                if (filterGenre !== 'Tous' && c.Genre !== filterGenre) return false;
+                if (filterParti !== 'Tous' && c.Parti !== filterParti) return false;
+                return true;
+            })
+            .sort((a, b) => statutOrder(a.Statut) - statutOrder(b.Statut));
     });
 
     let allGenresAbandon = $derived(ALL_GENRES);
@@ -140,6 +150,17 @@
         return age;
     }
 
+    function formatStatut(statut, genre) {
+        if (!statut) return '';
+        const s = statut.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        if (genre === 'Femme') {
+            if (s === 'confirme') return 'CONFIRMÉE';
+            if (s === 'declare') return 'DÉCLARÉE';
+            if (s === 'probable') return 'PROBABLE';
+        }
+        return statut.toUpperCase();
+    }
+
     function statusClass(statut) {
         if (!statut) return '';
         const s = statut.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -152,7 +173,12 @@
 
 <div class="widget">
     {#if loading}
-        <p class="state-msg">Chargement…</p>
+        <div class="loader">
+            <div class="loader-dots">
+                <span></span><span></span><span></span>
+            </div>
+            <p>Chargement des candidats</p>
+        </div>
     {:else if error}
         <p class="state-msg error">Erreur : {error}</p>
     {:else}
@@ -190,7 +216,7 @@
                                 {/if}
                             </div>
                             {#if candidate.Statut}
-                                <span class="status {statusClass(candidate.Statut)}">{candidate.Statut.toUpperCase()}</span>
+                                <span class="status {statusClass(candidate.Statut)}">{formatStatut(candidate.Statut, candidate.Genre)}</span>
                             {/if}
                         </div>
 
@@ -323,6 +349,40 @@
     .widget {
         width: 100%;
         font-family: 'Montserrat', sans-serif;
+    }
+
+    .loader {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        padding: 48px 0;
+    }
+    .loader p {
+        font-size: .75rem;
+        margin: 0;
+        font-variation-settings: "wght" 545;
+        letter-spacing: -0.0295rem;
+    }
+    .loader-dots {
+        display: flex;
+        gap: 6px;
+    }
+    .loader-dots span {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #00507d;
+        animation: dot-pulse 1.2s ease-in-out infinite;
+    }
+    .loader-dots span:nth-child(2) { animation-delay: 0.15s; }
+    .loader-dots span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes dot-pulse {
+        0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
+        40% { opacity: 1; transform: scale(1); }
+    }
+    @media (prefers-color-scheme: light) {
+        .loader-dots span { background: #00507d; }
     }
 
     .state-msg {
