@@ -1,0 +1,28 @@
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    overflow-x: hidden;
+    font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 140%;
+    font-weight: 400;
+    font-variation-settings: "wght" 545;
+    letter-spacing: -0.0295rem;
+}
+
+html, body {
+    background-color: #001324;
+    color: #fff;
+}
+
+@media (prefers-color-scheme: light) {
+    html, body {
+        background-color: #f7f8fb;
+        color: #1a1a2e;
+    }
+}
